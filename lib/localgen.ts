@@ -114,7 +114,9 @@ export function localGen(opts: {
   const s1 = hash(k);
   const s2 = hash(`${k}#v2`);
   const s3 = hash(`${service}~${district}~${region}`);
-  const r = region.replace(/특별자치시|특별자치도|특별시|광역시|도$/, "");
+  const SHORT: Record<string, string> = { 충청남: "충남", 충청북: "충북", 전라남: "전남", 전라북: "전북", 경상남: "경남", 경상북: "경북" };
+  const r0 = region.replace(/특별자치시|특별자치도|특별시|광역시|도$/, "");
+  const r = SHORT[r0] ?? r0;
   const label = DUP.has(district) ? `${r} ${district}` : district;
   const x: Cx = {
     d: district,
