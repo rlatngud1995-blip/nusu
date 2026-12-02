@@ -2,6 +2,9 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { localGen } from "../../../../lib/localgen";
+import { NUSU_ANGLES } from "../../../../lib/nusu-angles";
+import LocalGenBlock from "../../../../components/LocalGenBlock";
 
 /* =====================================
    누수대학 기본 정보
@@ -326,13 +329,9 @@ export async function generateMetadata({
     };
   }
 
-  const title =
-    `${data.districtName} 누수탐지·누수업체 | 누수대학`;
-
-  const description =
-    `${data.fullArea} 누수탐지 및 누수 상담. ` +
-    `배관누수, 욕실누수, 천장누수, 수도누수, 아파트누수 원인 점검 안내. ` +
-    `누수대학 ${PHONE_DISPLAY}.`;
+  const lg = regionGen(values, data);
+  const title = { absolute: lg.title };
+  const description = lg.description;
 
   return {
     title,
@@ -348,7 +347,7 @@ export async function generateMetadata({
     },
 
     openGraph: {
-      title,
+      title: lg.title,
       description,
       url: data.url,
       siteName: COMPANY,
@@ -358,7 +357,7 @@ export async function generateMetadata({
 
     twitter: {
       card: "summary",
-      title,
+      title: lg.title,
       description,
     },
   };
@@ -391,6 +390,18 @@ function safeJsonLd(value: unknown) {
 /* =====================================
    지역 상세페이지
 ===================================== */
+
+function regionGen(params: PageParams, data: { regionData: RegionData; districtName: string }) {
+  return localGen({
+    brand: COMPANY,
+    phone: PHONE_DISPLAY,
+    service: "누수탐지",
+    angle: NUSU_ANGLES["leak-detection"],
+    region: data.regionData.name,
+    district: data.districtName,
+    key: `region/${params.region}/${params.district}`,
+  });
+}
 
 export default async function RegionPage({
   params,
@@ -1213,6 +1224,8 @@ export default async function RegionPage({
       </section>
 
       {/* Footer */}
+
+      <LocalGenBlock c={regionGen(values, data)} />
 
       <footer
         style={{

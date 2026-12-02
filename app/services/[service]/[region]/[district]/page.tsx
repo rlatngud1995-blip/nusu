@@ -3,6 +3,9 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { localGen } from "../../../../../lib/localgen";
+import { NUSU_ANGLES } from "../../../../../lib/nusu-angles";
+import LocalGenBlock from "../../../../../components/LocalGenBlock";
 
 /* =========================================
    기본 정보
@@ -402,6 +405,18 @@ type PageProps = {
   params: Promise<PageParams>;
 };
 
+function genFor(params: PageParams, data: { service: ServiceData; region: RegionData; districtName: string }) {
+  return localGen({
+    brand: COMPANY,
+    phone: PHONE_DISPLAY,
+    service: data.service.name,
+    angle: NUSU_ANGLES[params.service] ?? NUSU_ANGLES["leak-detection"],
+    region: data.region.name,
+    district: data.districtName,
+    key: `${params.service}/${params.region}/${params.district}`,
+  });
+}
+
 function getPageData(params: PageParams) {
   const service = SERVICES[params.service];
   const region = REGIONS[params.region];
@@ -475,13 +490,9 @@ export async function generateMetadata({
     };
   }
 
-  const title =
-    `${data.districtName} ${data.service.name} | 원인 점검·상담`;
-
-  const description =
-    `${data.areaName} ${data.service.name} 상담. ` +
-    `${data.service.intro} ` +
-    `누수대학 상담 ${PHONE_DISPLAY}.`;
+  const lg = genFor(values, data);
+  const title = { absolute: lg.title };
+  const description = lg.description;
 
   return {
     title,
@@ -497,7 +508,7 @@ export async function generateMetadata({
     },
 
     openGraph: {
-      title: `${title} | ${COMPANY}`,
+      title: lg.title,
       description,
       url: data.url,
       siteName: COMPANY,
@@ -513,7 +524,7 @@ export async function generateMetadata({
 
     twitter: {
       card: "summary_large_image",
-      title: `${title} | ${COMPANY}`,
+      title: lg.title,
       description,
       images: [
         `${SITE_URL}${data.service.images[0]}`,
@@ -1438,6 +1449,8 @@ export default async function ServiceRegionPage({
           </div>
         </div>
       </section>
+
+      <LocalGenBlock c={genFor(values, data)} />
 
       {/* 상담 CTA */}
 
